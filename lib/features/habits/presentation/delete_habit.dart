@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../domain/habit.dart';
 import 'habit_providers.dart';
 
 /// 刪除前確認,刪除後提供「復原」
 Future<void> confirmDeleteHabit(
-    BuildContext context, WidgetRef ref, Habit habit) async {
+  BuildContext context,
+  WidgetRef ref,
+  Habit habit,
+) async {
   final messenger = ScaffoldMessenger.of(context);
   final notifier = ref.read(todayProvider.notifier);
 
@@ -16,11 +20,13 @@ Future<void> confirmDeleteHabit(
       content: Text('確定要刪除「${habit.name}」嗎?所有打卡紀錄也會一併刪除。'),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('取消'),
+        ),
         FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('刪除')),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('刪除'),
+        ),
       ],
     ),
   );

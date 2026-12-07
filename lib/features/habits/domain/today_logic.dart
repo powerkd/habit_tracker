@@ -21,10 +21,7 @@ class MilestoneHit {
 
 /// 比較前後的連續天數(habitId -> streak),
 /// 找出第一個「增加並剛好達到里程碑」的習慣;沒有則回傳 null。
-MilestoneHit? findMilestone(
-  Map<int, int> before,
-  Map<int, int> after,
-) {
+MilestoneHit? findMilestone(Map<int, int> before, Map<int, int> after) {
   for (final e in after.entries) {
     final prev = before[e.key];
     if (prev == null) continue;

@@ -20,8 +20,10 @@ class BackupService {
   Future<File> export() async {
     final db = await HabitDatabase.instance;
     final habits = await db.query('habits', orderBy: 'sort_order ASC, id ASC');
-    final logs =
-        await db.query('habit_logs', orderBy: 'habit_id ASC, date_key ASC');
+    final logs = await db.query(
+      'habit_logs',
+      orderBy: 'habit_id ASC, date_key ASC',
+    );
 
     final payload = {
       'format': _format,
@@ -134,12 +136,14 @@ class BackupService {
       'start_date': start,
       'weekdays': weekdays,
       'daily_target': dailyTarget,
-      'created_at':
-          created is String ? created : DateTime.now().toUtc().toIso8601String(),
+      'created_at': created is String
+          ? created
+          : DateTime.now().toUtc().toIso8601String(),
       'is_archived': archived == 1 ? 1 : 0,
       'sort_order': order is int ? order : 0,
-      'remind_time':
-          (remind is String && _timeRe.hasMatch(remind)) ? remind : null,
+      'remind_time': (remind is String && _timeRe.hasMatch(remind))
+          ? remind
+          : null,
     };
   }
 
@@ -164,8 +168,9 @@ class BackupService {
     return {
       'habit_id': hid,
       'date_key': key,
-      'completed_at':
-          at is String ? at : DateTime.now().toUtc().toIso8601String(),
+      'completed_at': at is String
+          ? at
+          : DateTime.now().toUtc().toIso8601String(),
       'count': count,
     };
   }

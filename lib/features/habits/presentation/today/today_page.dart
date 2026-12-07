@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/app_settings.dart';
 import '../../../../core/glass_kit.dart';
 import '../../../../core/haptics.dart';
@@ -45,8 +46,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     super.initState();
     _scroll.addListener(() {
       // 淡入淡出切換時,可能短暫有兩個列表共用同一個 controller
-      _offset.value =
-          _scroll.hasClients ? _scroll.positions.last.pixels : 0;
+      _offset.value = _scroll.hasClients ? _scroll.positions.last.pixels : 0;
     });
   }
 
@@ -59,10 +59,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   /// C1:新增表單從下方升起
   void _openForm() {
-    Navigator.push(
-      context,
-      appRoute(const HabitFormPage(), fullscreen: true),
-    );
+    Navigator.push(context, appRoute(const HabitFormPage(), fullscreen: true));
   }
 
   // ───────────── 刪除 ─────────────
@@ -119,8 +116,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
 
   // ───────────── 里程碑 / 慶祝 ─────────────
 
-  Map<int, int> _streaks(List<HabitItem> l) =>
-      {for (final e in l) e.habit.id!: e.currentStreak};
+  Map<int, int> _streaks(List<HabitItem> l) => {
+    for (final e in l) e.habit.id!: e.currentStreak,
+  };
 
   void _checkMilestones(List<HabitItem>? prev, List<HabitItem>? next) {
     if (prev == null || next == null) return;
@@ -190,10 +188,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       skipLoadingOnReload: true,
       skipLoadingOnRefresh: true,
       loading: () => const TodaySkeleton(key: ValueKey('loading')),
-      error: (e, _) => Center(
-        key: const ValueKey('error'),
-        child: Text(s.loadFailed(e)),
-      ),
+      error: (e, _) =>
+          Center(key: const ValueKey('error'), child: Text(s.loadFailed(e))),
       data: _buildContent,
     );
 
@@ -250,12 +246,17 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       physics: const BouncingScrollPhysics(
         parent: AlwaysScrollableScrollPhysics(),
       ),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+
+      // 上方保留呼吸感；下方預留浮動分頁列需要的空間。
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 120),
+
       header: TodayHeader(scheduledCount: scheduled.length, done: done),
       proxyDecorator: habitDragDecorator,
       onReorderStart: (_) => Haptics.light(),
       onReorderEnd: (_) => Haptics.light(),
-      // B5:休息區用 Reveal 展開 / 收合
+
+      // 休息日不是今天的主要待辦，因此以次要標題和留白區分，
+      // 不再額外增加卡片或強烈的視覺裝飾。
       footer: resting.isEmpty
           ? null
           : Reveal(
@@ -264,9 +265,13 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 12, bottom: 8),
-                    child:
-                        Text(s.restToday, style: theme.textTheme.titleMedium),
+                    padding: const EdgeInsets.only(top: 24, bottom: 12),
+                    child: Text(
+                      s.restToday,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                   for (final item in resting)
                     _row(
@@ -281,15 +286,18 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                 ],
               ),
             ),
+
       itemCount: scheduled.length,
-      onReorderItem: (o, n) {
-        final order = scheduled.map((e) => e.habit.id!).toList();
-        final moved = order.removeAt(o);
-        order.insert(n, moved);
+      onReorderItem: (oldIndex, newIndex) {
+        final order = scheduled.map((item) => item.habit.id!).toList();
+        final movedId = order.removeAt(oldIndex);
+        order.insert(newIndex, movedId);
+
         ref.read(todayProvider.notifier).reorderVisible(order);
       },
-      itemBuilder: (context, i) {
-        final item = scheduled[i];
+      itemBuilder: (context, index) {
+        final item = scheduled[index];
+
         return _row(
           item,
           HabitCard(key: ValueKey(item.habit.id), item: item),

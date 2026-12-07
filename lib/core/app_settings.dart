@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'haptics.dart';
 import 'locale_provider.dart' show prefsProvider;
 
@@ -46,15 +47,14 @@ class AppSettings {
     bool? mondayStart,
     bool? showRest,
     int? accent,
-  }) =>
-      AppSettings(
-        haptics: haptics ?? this.haptics,
-        celebrate: celebrate ?? this.celebrate,
-        milestones: milestones ?? this.milestones,
-        mondayStart: mondayStart ?? this.mondayStart,
-        showRest: showRest ?? this.showRest,
-        accent: accent ?? this.accent,
-      );
+  }) => AppSettings(
+    haptics: haptics ?? this.haptics,
+    celebrate: celebrate ?? this.celebrate,
+    milestones: milestones ?? this.milestones,
+    mondayStart: mondayStart ?? this.mondayStart,
+    showRest: showRest ?? this.showRest,
+    accent: accent ?? this.accent,
+  );
 
   AccentChoice get accentChoice =>
       kAccentChoices[accent.clamp(0, kAccentChoices.length - 1)];
@@ -115,6 +115,6 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
   }
 }
 
-final appSettingsProvider =
-    NotifierProvider<AppSettingsNotifier, AppSettings>(
-        AppSettingsNotifier.new);
+final appSettingsProvider = NotifierProvider<AppSettingsNotifier, AppSettings>(
+  AppSettingsNotifier.new,
+);

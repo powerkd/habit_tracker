@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
 import 'app/app.dart';
 import 'core/locale_provider.dart';
 import 'core/notification_service.dart';
@@ -30,8 +31,10 @@ Future<void> main() async {
     debugPrint('通知初始化失敗：$e');
   }
 
-  runApp(ProviderScope(
-    overrides: [prefsProvider.overrideWithValue(prefs)],
-    child: const HabitApp(),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+      child: const HabitApp(),
+    ),
+  );
 }

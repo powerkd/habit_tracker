@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'motion.dart';
 
 /// 文字改變時,舊字下沉淡出、新字從下方淡入。
@@ -31,10 +32,8 @@ class SwapText extends StatelessWidget {
           child: child,
         ),
       ),
-      layoutBuilder: (current, previous) => Stack(
-        alignment: alignment,
-        children: [...previous, ?current],
-      ),
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: alignment, children: [...previous, ?current]),
       child: Text(
         text,
         key: ValueKey(text),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/confetti.dart';
 import '../../../../core/glass_kit.dart';
 import '../../../../core/haptics.dart';
@@ -40,13 +41,14 @@ Future<void> showCelebrationDialog(BuildContext context) async {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.celebration_rounded,
-                      size: 64, color: Tone.trophy),
+                  Icon(Icons.celebration_rounded, size: 64, color: Tone.trophy),
                   const SizedBox(height: 8),
                   Text(
                     s.allDoneTitle,
                     style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.bold),
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ),

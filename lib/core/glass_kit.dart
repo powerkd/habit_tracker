@@ -1,7 +1,9 @@
 import 'dart:math' show max;
 import 'dart:ui';
+
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+
 import 'haptics.dart';
 import 'motion.dart';
 import 'tokens.dart';
@@ -18,28 +20,31 @@ class AppTheme {
 
   static ThemeData _build(Brightness b, Color accent) {
     final isDark = b == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(
-      seedColor: accent,
-      brightness: b,
-    ).copyWith(
-      primary: accent,
-      onPrimary: Colors.white,
-      surface: isDark ? const Color(0xFF1C1C1E) : Colors.white,
-      error: isDark ? const Color(0xFFFF453A) : const Color(0xFFFF3B30),
-    );
+    final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: b)
+        .copyWith(
+          primary: accent,
+          onPrimary: Colors.white,
+          surface: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+          error: isDark ? const Color(0xFFFF453A) : const Color(0xFFFF3B30),
+        );
 
     return ThemeData(
       useMaterial3: true,
       fontFamily: 'Inter',
       colorScheme: scheme,
       scaffoldBackgroundColor: Colors.transparent,
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      }),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       textTheme: const TextTheme(
         headlineLarge: TextStyle(
-            fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.5),
+          fontSize: 34,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.5,
+        ),
         titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
         titleMedium: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
         bodyLarge: TextStyle(fontSize: 17),
@@ -58,8 +63,9 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.card),
           side: BorderSide(
-            color:
-                (isDark ? Colors.white : Colors.black).withValues(alpha: 0.06),
+            color: (isDark ? Colors.white : Colors.black).withValues(
+              alpha: 0.06,
+            ),
             width: 0.5,
           ),
         ),
@@ -68,8 +74,7 @@ class AppTheme {
         style: FilledButton.styleFrom(
           minimumSize: const Size(64, 48),
           shape: const StadiumBorder(),
-          textStyle:
-              const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -77,18 +82,17 @@ class AppTheme {
           minimumSize: const Size(64, 48),
           shape: const StadiumBorder(),
           side: BorderSide(
-            color: (isDark ? Colors.white : Colors.black)
-                .withValues(alpha: 0.15),
+            color: (isDark ? Colors.white : Colors.black).withValues(
+              alpha: 0.15,
+            ),
           ),
-          textStyle:
-              const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           shape: const StadiumBorder(),
-          textStyle:
-              const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       dialogTheme: DialogThemeData(
@@ -103,8 +107,9 @@ class AppTheme {
         // 抬高,避免被底部浮動分頁列蓋住
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
         elevation: 0,
-        backgroundColor:
-            isDark ? const Color(0xFF2C2C2E) : const Color(0xFF1C1C1E),
+        backgroundColor: isDark
+            ? const Color(0xFF2C2C2E)
+            : const Color(0xFF1C1C1E),
         contentTextStyle: const TextStyle(color: Colors.white, fontSize: 15),
         // 深色底的 SnackBar 上,淺色主題色對比不足,所以固定用較亮的 iOS Blue
         actionTextColor: isDark ? accent : kAccentDark,
@@ -115,14 +120,16 @@ class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: isDark ? const Color(0xFF2C2C2E) : Colors.white,
         shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(Radii.panel)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(Radii.panel),
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: (isDark ? Colors.white : Colors.black)
-            .withValues(alpha: isDark ? 0.07 : 0.04),
+        fillColor: (isDark ? Colors.white : Colors.black).withValues(
+          alpha: isDark ? 0.07 : 0.04,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radii.control),
           borderSide: BorderSide.none,
@@ -188,10 +195,12 @@ class GlassContainer extends StatelessWidget {
 
     final base = dark ? const Color(0xFF1C1C1E) : Colors.white;
     final fill = base.withValues(alpha: useBlur ? 0.72 : 1.0);
-    final edgeA = (dark ? Colors.white : Colors.black)
-        .withValues(alpha: dark ? 0.12 : 0.07);
-    final edgeB = (dark ? Colors.white : Colors.black)
-        .withValues(alpha: dark ? 0.05 : 0.03);
+    final edgeA = (dark ? Colors.white : Colors.black).withValues(
+      alpha: dark ? 0.12 : 0.07,
+    );
+    final edgeB = (dark ? Colors.white : Colors.black).withValues(
+      alpha: dark ? 0.05 : 0.03,
+    );
 
     // 外層漸層當作 1px 邊框,內層填色。iOS 卡片是平的,不加陰影
     final content = DecoratedBox(
@@ -389,8 +398,12 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = IosColors.of(context);
     return Padding(
-      padding:
-          const EdgeInsets.fromLTRB(Gap.lg + Gap.xs, Gap.xl, Gap.lg, Gap.sm),
+      padding: const EdgeInsets.fromLTRB(
+        Gap.lg + Gap.xs,
+        Gap.xl,
+        Gap.lg,
+        Gap.sm,
+      ),
       child: Text(
         text,
         style: TextStyle(
@@ -415,10 +428,12 @@ class GroupedCard extends StatelessWidget {
     for (var i = 0; i < children.length; i++) {
       rows.add(children[i]);
       if (i != children.length - 1) {
-        rows.add(Padding(
-          padding: const EdgeInsets.only(left: Gap.lg),
-          child: Divider(height: 0.5, thickness: 0.5, color: c.separator),
-        ));
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(left: Gap.lg),
+            child: Divider(height: 0.5, thickness: 0.5, color: c.separator),
+          ),
+        );
       }
     }
     return Container(
@@ -462,28 +477,35 @@ class GroupedRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-            horizontal: Gap.lg, vertical: Gap.md + 2),
+          horizontal: Gap.lg,
+          vertical: Gap.md + 2,
+        ),
         child: Row(
           children: [
             if (icon != null) ...[
-              Icon(icon,
-                  size: 22,
-                  color: destructive
-                      ? Tone.danger
-                      : (iconColor ?? Theme.of(context).colorScheme.primary)),
+              Icon(
+                icon,
+                size: 22,
+                color: destructive
+                    ? Tone.danger
+                    : (iconColor ?? Theme.of(context).colorScheme.primary),
+              ),
               const SizedBox(width: Gap.md),
             ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: TextStyle(fontSize: 17, color: titleColor)),
+                  Text(
+                    title,
+                    style: TextStyle(fontSize: 17, color: titleColor),
+                  ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle!,
-                        style: TextStyle(
-                            fontSize: 13, color: c.labelSecondary)),
+                    Text(
+                      subtitle!,
+                      style: TextStyle(fontSize: 13, color: c.labelSecondary),
+                    ),
                   ],
                 ],
               ),
@@ -505,8 +527,9 @@ class ValueLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = IosColors.of(context);
-    final color =
-        accent ? Theme.of(context).colorScheme.primary : c.labelSecondary;
+    final color = accent
+        ? Theme.of(context).colorScheme.primary
+        : c.labelSecondary;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

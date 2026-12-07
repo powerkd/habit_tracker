@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+
 import 'haptics.dart';
 import 'motion.dart';
 
 class CheckButton extends StatefulWidget {
   final bool checked;
   final Color color;
+
+  /// 圓形按鈕的視覺尺寸；實際觸控範圍至少為 44 × 44。
   final double size;
   final VoidCallback onTap;
+
+  /// 已本地化的操作名稱，例如「打卡」或「取消打卡」。
   final String semanticLabel;
 
   const CheckButton({
@@ -24,36 +29,52 @@ class CheckButton extends StatefulWidget {
 
 class _CheckButtonState extends State<CheckButton>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
+  late final AnimationController _controller;
 
   @override
   void initState() {
     super.initState();
-    _c = AnimationController(
+    // 初次顯示時直接呈現目前狀態，不播放打卡動畫。
+    _controller = AnimationController(
       vsync: this,
       duration: Motion.normal,
-      value: widget.checked ? 1 : 0, // 初始狀態不播動畫
+      value: widget.checked ? 1 : 0,
     );
   }
 
   @override
-  void didUpdateWidget(CheckButton old) {
-    super.didUpdateWidget(old);
-    if (old.checked == widget.checked) return;
-    // 外部狀態改變(包含復原、跨日)也要同步,動畫從目前值接續
-    final d = Motion.of(context, Motion.normal);
-    _c.duration = d;
-    widget.checked ? _c.forward() : _c.reverse();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // 使用者在頁面開啟期間變更系統設定時，也停止進行中的動畫。
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = widget.checked ? 1 : 0;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant CheckButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.checked == widget.checked) return;
+
+    // 包含打卡、復原與跨日造成的外部狀態更新。
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = widget.checked ? 1 : 0;
+      return;
+    }
+
+    _controller.duration = Motion.of(context, Motion.normal);
+    widget.checked ? _controller.forward() : _controller.reverse();
   }
 
   @override
   void dispose() {
-    _c.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   void _handleTap() {
-    // 打卡用較明顯的回饋,取消用較輕的
+    // 打卡用較明顯的回饋；取消打卡用較輕的回饋。
     widget.checked ? Haptics.selection() : Haptics.medium();
     widget.onTap();
   }
@@ -61,12 +82,15 @@ class _CheckButtonState extends State<CheckButton>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final onColor =
-        widget.color.computeLuminance() > 0.6 ? Colors.black87 : Colors.white;
-    // 填滿:曲線 enter;圖示:曲線 emphasize,延後一點開始
-    final fill = CurvedAnimation(parent: _c, curve: Motion.enter);
+    final onColor = widget.color.computeLuminance() > 0.6
+        ? Colors.black87
+        : Colors.white;
+    final hitSize = widget.size < 44 ? 44.0 : widget.size;
+
+    // 填色先擴張，勾選圖示稍後淡入。
+    final fill = CurvedAnimation(parent: _controller, curve: Motion.enter);
     final icon = CurvedAnimation(
-      parent: _c,
+      parent: _controller,
       curve: const Interval(0.3, 1.0, curve: Motion.emphasize),
     );
 
@@ -74,14 +98,17 @@ class _CheckButtonState extends State<CheckButton>
       button: true,
       checked: widget.checked,
       label: widget.semanticLabel,
+      onTap: _handleTap,
       excludeSemantics: true,
       child: GestureDetector(
+        // 觸控由 GestureDetector 處理；無障礙操作由外層 Semantics 處理，
+        // 避免產生重複的點擊語意。
+        excludeFromSemantics: true,
         behavior: HitTestBehavior.opaque,
         onTap: _handleTap,
-        // 外層維持 44 以上的點擊範圍
         child: SizedBox(
-          width: widget.size < 44 ? 44 : widget.size,
-          height: widget.size < 44 ? 44 : widget.size,
+          width: hitSize,
+          height: hitSize,
           child: Center(
             child: RepaintBoundary(
               child: SizedBox(
@@ -90,7 +117,6 @@ class _CheckButtonState extends State<CheckButton>
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    // 外框
                     DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
@@ -101,7 +127,6 @@ class _CheckButtonState extends State<CheckButton>
                       ),
                       child: const SizedBox.expand(),
                     ),
-                    // 由內向外擴張的填色
                     ScaleTransition(
                       scale: fill,
                       child: DecoratedBox(
@@ -112,15 +137,20 @@ class _CheckButtonState extends State<CheckButton>
                         child: const SizedBox.expand(),
                       ),
                     ),
-                    // 勾選圖示:0.8 → 1.0 回彈,同時淡入
                     FadeTransition(
                       opacity: icon.drive(
-                          Tween(begin: 0.0, end: 1.0)
-                              .chain(CurveTween(curve: Curves.easeOut))),
+                        Tween(
+                          begin: 0.0,
+                          end: 1.0,
+                        ).chain(CurveTween(curve: Curves.easeOut)),
+                      ),
                       child: ScaleTransition(
                         scale: icon.drive(Tween(begin: 0.8, end: 1.0)),
-                        child: Icon(Icons.check,
-                            size: widget.size * 0.55, color: onColor),
+                        child: Icon(
+                          Icons.check,
+                          size: widget.size * 0.55,
+                          color: onColor,
+                        ),
                       ),
                     ),
                   ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'motion.dart';
 
 /// 數字變動時,舊值向上滑出、新值從下方滑入。

@@ -13,7 +13,7 @@ String weekdaysLabel(int mask) {
   if (mask == weekend) return '週末';
   final days = [
     for (var i = 0; i < 7; i++)
-      if ((mask >> i) & 1 == 1) '週${weekdayNames[i]}'
+      if ((mask >> i) & 1 == 1) '週${weekdayNames[i]}',
   ];
   return days.join('、');
 }

@@ -9,8 +9,11 @@ class StreakCalculator {
   /// - 非排程日:沒打卡不中斷,有打卡則計入
   /// - 排程日:沒打卡就中斷
   /// - 今天是排程日但還沒打卡:不算中斷,從昨天往前算
-  static int current(Set<String> completedKeys, DateTime today,
-      {int weekdays = 127}) {
+  static int current(
+    Set<String> completedKeys,
+    DateTime today, {
+    int weekdays = 127,
+  }) {
     if (weekdays & 127 == 0) return 0;
 
     final todayDate = DateTime(today.year, today.month, today.day);

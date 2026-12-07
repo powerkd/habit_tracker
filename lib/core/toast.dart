@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
+
 import 'tokens.dart';
 
 /// iOS 風格的頂部提示卡片。同一時間只顯示一個,新的會取代舊的。
@@ -51,7 +53,8 @@ class Toast {
         iconColor: iconColor,
         actionLabel: actionLabel,
         onAction: onAction,
-        duration: duration ??
+        duration:
+            duration ??
             (actionLabel != null
                 ? const Duration(seconds: 4)
                 : const Duration(milliseconds: 2500)),
@@ -170,7 +173,9 @@ class _ToastViewState extends State<_ToastView>
                     filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: card.withValues(alpha: 0.88),
                         borderRadius: BorderRadius.circular(Radii.card),
@@ -206,8 +211,9 @@ class _ToastViewState extends State<_ToastView>
                               style: TextButton.styleFrom(
                                 foregroundColor: scheme.primary,
                                 minimumSize: const Size(0, 36),
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
                               ),
                               onPressed: () {
                                 widget.onAction?.call();

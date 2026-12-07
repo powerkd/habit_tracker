@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/strings.dart';
 
 /// 還沒有任何習慣時的空狀態
@@ -17,9 +18,11 @@ class TodayEmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.checklist_rounded,
-                size: 72,
-                color: theme.colorScheme.primary.withValues(alpha: 0.5)),
+            Icon(
+              Icons.checklist_rounded,
+              size: 72,
+              color: theme.colorScheme.primary.withValues(alpha: 0.5),
+            ),
             const SizedBox(height: 16),
             Text(s.noHabits, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),

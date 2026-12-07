@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
 import '../../core/glass_kit.dart';
 import '../../core/links.dart';
 import '../../core/settings_strings.dart';
@@ -36,8 +37,9 @@ class AboutPage extends StatelessWidget {
         future: PackageInfo.fromPlatform(),
         builder: (context, snap) {
           final info = snap.data;
-          final version =
-              info == null ? '—' : '${info.version} (${info.buildNumber})';
+          final version = info == null
+              ? '—'
+              : '${info.version} (${info.buildNumber})';
 
           return ListView(
             padding: const EdgeInsets.only(top: Gap.xl, bottom: 40),
@@ -50,8 +52,7 @@ class AboutPage extends StatelessWidget {
                     color: accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(Radii.card),
                   ),
-                  child: Icon(Icons.checklist_rounded,
-                      size: 44, color: accent),
+                  child: Icon(Icons.checklist_rounded, size: 44, color: accent),
                 ),
               ),
               const SizedBox(height: Gap.md),
@@ -59,7 +60,9 @@ class AboutPage extends StatelessWidget {
                 child: Text(
                   info?.appName ?? '',
                   style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w700),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               Padding(
@@ -68,27 +71,35 @@ class AboutPage extends StatelessWidget {
                   s.aboutBlurb,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      fontSize: 15, height: 1.4, color: c.labelSecondary),
+                    fontSize: 15,
+                    height: 1.4,
+                    color: c.labelSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: Gap.xl),
-              GroupedCard(children: [
-                GroupedRow(
-                  title: s.versionLabel,
-                  trailing: Text(
-                    version,
-                    style: TextStyle(fontSize: 17, color: c.labelSecondary),
+              GroupedCard(
+                children: [
+                  GroupedRow(
+                    title: s.versionLabel,
+                    trailing: Text(
+                      version,
+                      style: TextStyle(fontSize: 17, color: c.labelSecondary),
+                    ),
                   ),
-                ),
-                GroupedRow(
-                  icon: Icons.code_rounded,
-                  title: s.sourceCodeRow,
-                  subtitle: 'github.com/powerkd/habit_tracker',
-                  trailing:
-                      Icon(Icons.open_in_new, size: 20, color: c.labelTertiary),
-                  onTap: () => _openRepo(context),
-                ),
-              ]),
+                  GroupedRow(
+                    icon: Icons.code_rounded,
+                    title: s.sourceCodeRow,
+                    subtitle: 'github.com/powerkd/habit_tracker',
+                    trailing: Icon(
+                      Icons.open_in_new,
+                      size: 20,
+                      color: c.labelTertiary,
+                    ),
+                    onTap: () => _openRepo(context),
+                  ),
+                ],
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(32, 12, 32, 0),
                 child: Text(

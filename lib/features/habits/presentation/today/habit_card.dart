@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/check_button.dart';
 import '../../../../core/haptics.dart';
 import '../../../../core/motion.dart';
@@ -12,8 +13,7 @@ import '../habit_detail_page.dart';
 import '../habit_providers.dart';
 import 'streak_badge.dart';
 
-/// 拖曳排序時,被拖起卡片的外觀:輕微放大 + 陰影隨進度淡入。
-/// 卡片底部有 [Gap.md] 的間距,陰影要排除這一段。
+/// 拖曳排序時，讓卡片稍微浮起；陰影不包含卡片下方的間距。
 Widget habitDragDecorator(Widget child, int index, Animation<double> anim) {
   return AnimatedBuilder(
     animation: anim,
@@ -31,9 +31,9 @@ Widget habitDragDecorator(Widget child, int index, Animation<double> anim) {
                   borderRadius: BorderRadius.circular(Radii.card),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.45 * t),
-                      blurRadius: 24 * t,
-                      offset: Offset(0, 8 * t),
+                      color: Colors.black.withValues(alpha: 0.18 * t),
+                      blurRadius: 20 * t,
+                      offset: Offset(0, 6 * t),
                     ),
                   ],
                 ),
@@ -51,6 +51,7 @@ Widget habitDragDecorator(Widget child, int index, Animation<double> anim) {
 class HabitCard extends ConsumerStatefulWidget {
   final HabitItem item;
   final bool resting;
+
   const HabitCard({super.key, required this.item, this.resting = false});
 
   @override
@@ -60,8 +61,8 @@ class HabitCard extends ConsumerStatefulWidget {
 class _HabitCardState extends ConsumerState<HabitCard> {
   bool _down = false;
 
-  void _setDown(bool v) {
-    if (_down != v) setState(() => _down = v);
+  void _setDown(bool value) {
+    if (_down != value) setState(() => _down = value);
   }
 
   void _openDetail(Color color) {
@@ -92,29 +93,34 @@ class _HabitCardState extends ConsumerState<HabitCard> {
     final target = item.habit.dailyTarget;
     final multi = target > 1;
 
-    final titleColor = resting
-        ? scheme.onSurface.withValues(alpha: 0.5)
-        : (done
-            ? scheme.onSurface.withValues(alpha: 0.55)
-            : scheme.onSurface);
-    final subColor =
-        scheme.onSurfaceVariant.withValues(alpha: resting ? 0.6 : 1.0);
-    final subStyle =
-        theme.textTheme.bodyMedium?.copyWith(color: subColor, fontSize: 13);
+    final titleColor = resting || done
+        ? scheme.onSurfaceVariant
+        : scheme.onSurface;
+
+    // 休息日已透過圖示與標題區分，不再疊加文字透明度。
+    final subStyle = theme.textTheme.bodyMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+      fontSize: 13,
+    );
+
     final status = resting
         ? s.restToday
         : done
-            ? s.completed
-            : multi
-                ? '${item.todayCount}/$target'
-                : s.notDone;
+        ? s.completed
+        : multi
+        ? '${item.todayCount}/$target'
+        : s.notDone;
 
-    // A1:按下時卡片亮一階
+    // 左側是一個詳情操作；右側控制項保留獨立語意。
+    final detailLabel =
+        '${item.habit.name}, ${s.streak(item.currentStreak)}, $status';
+
     final base = IosColors.of(context).card;
     final cardColor = _down
         ? Color.alphaBlend(
-            (dark ? Colors.white : Colors.black)
-                .withValues(alpha: dark ? 0.08 : 0.06),
+            (dark ? Colors.white : Colors.black).withValues(
+              alpha: dark ? 0.08 : 0.06,
+            ),
             base,
           )
         : base;
@@ -122,90 +128,138 @@ class _HabitCardState extends ConsumerState<HabitCard> {
     return Padding(
       padding: const EdgeInsets.only(bottom: Gap.md),
       child: GestureDetector(
+        // 一般觸控維持點卡片進詳情；無障礙操作由下方獨立節點提供。
+        excludeFromSemantics: true,
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => _setDown(true),
         onTapUp: (_) => _setDown(false),
         onTapCancel: () => _setDown(false),
         onTap: () => _openDetail(color),
-        child: Semantics(
-          button: true,
-          child: AnimatedScale(
-            scale: _down ? 0.98 : 1,
-            duration: Motion.of(context, Motion.fast),
-            curve: Motion.enter,
-            child: AnimatedContainer(
-              duration: Motion.of(context, Motion.fast),
-              curve: Motion.enter,
-              decoration: BoxDecoration(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(Radii.card),
-              ),
-              padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-              child: Row(
-                children: [
-                  Hero(
-                    tag: 'habit_icon_${item.habit.id}',
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: resting ? 0.08 : 0.18),
-                        borderRadius: BorderRadius.circular(Radii.tile),
-                      ),
-                      child: Icon(
-                        iconFor(item.habit.iconKey),
-                        color:
-                            resting ? color.withValues(alpha: 0.5) : color,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _StrikeTitle(
-                          text: item.habit.name,
-                          style: (theme.textTheme.titleMedium ??
-                                  const TextStyle())
-                              .copyWith(color: titleColor),
-                          strike: done && !resting,
-                          lineColor: titleColor,
-                        ),
-                        const SizedBox(height: 2),
-                        Row(
+        child: AnimatedContainer(
+          duration: Motion.of(context, Motion.fast),
+          curve: Motion.enter,
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(Radii.card),
+          ),
+          padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  label: detailLabel,
+                  onTap: () => _openDetail(color),
+                  child: ExcludeSemantics(
+                    // 可見文字已納入 detailLabel，避免重複朗讀。
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final availableWidth = constraints.maxWidth;
+                        final textScale = MediaQuery.textScalerOf(context)
+                            .scale(1.0);
+
+                        // 右側多次計數按鈕會佔去較多寬度；
+                        // 空間不足時，讓狀態換到下一行，而非縮到難讀。
+                        final stackDetails =
+                            availableWidth < 230 || textScale >= 1.3;
+
+                        // 極窄版面優先保留習慣名稱與操作按鈕。
+                        final showIcon = availableWidth >= 145;
+
+                        return Row(
                           children: [
-                            // D2:火焰 + 連續天數
-                            Flexible(
-                              child: StreakBadge(
-                                days: item.currentStreak,
-                                label: s.streak(item.currentStreak),
-                                style: subStyle,
-                                dim: resting,
+                            if (showIcon) ...[
+                              Hero(
+                                tag: 'habit_icon_${item.habit.id}',
+                                child: Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: color.withValues(
+                                      alpha: resting ? 0.08 : 0.18,
+                                    ),
+                                    borderRadius: BorderRadius.circular(
+                                      Radii.tile,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    iconFor(item.habit.iconKey),
+                                    color: resting
+                                        ? color.withValues(alpha: 0.5)
+                                        : color,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                            ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _StrikeTitle(
+                                    text: item.habit.name,
+                                    style:
+                                        (theme.textTheme.titleMedium ??
+                                                const TextStyle())
+                                            .copyWith(color: titleColor),
+                                    strike: done && !resting,
+                                    lineColor: titleColor,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  if (stackDetails) ...[
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: StreakBadge(
+                                        days: item.currentStreak,
+                                        label: s.streak(item.currentStreak),
+                                        style: subStyle,
+                                        dim: resting,
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: SwapText(
+                                        text: status,
+                                        style: subStyle,
+                                      ),
+                                    ),
+                                  ] else
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: StreakBadge(
+                                            days: item.currentStreak,
+                                            label: s.streak(item.currentStreak),
+                                            style: subStyle,
+                                            dim: resting,
+                                          ),
+                                        ),
+                                        Text(' · ', style: subStyle),
+                                        Flexible(
+                                          child: SwapText(
+                                            text: status,
+                                            style: subStyle,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                ],
                               ),
                             ),
-                            Text(' · ', style: subStyle),
-                            SwapText(text: status, style: subStyle),
                           ],
-                        ),
-                      ],
+                        );
+                      },
                     ),
                   ),
-                  if (multi)
-                    _CounterButtons(
-                      item: item,
-                      color: color,
-                      resting: resting,
-                    )
-                  else
-                    _ToggleButton(
-                      item: item,
-                      color: color,
-                      resting: resting,
-                    ),
-                ],
+                ),
               ),
-            ),
+              if (multi)
+                _CounterButtons(item: item, color: color, resting: resting)
+              else
+                _ToggleButton(item: item, color: color, resting: resting),
+            ],
           ),
         ),
       ),
@@ -213,7 +267,7 @@ class _HabitCardState extends ConsumerState<HabitCard> {
   }
 }
 
-/// 標題:顏色漸變,[strike] 為 true 時從左到右畫出一條刪除線。
+/// 標題顏色平滑變化；完成時從左到右畫出刪除線。
 class _StrikeTitle extends StatelessWidget {
   final String text;
   final TextStyle style;
@@ -233,25 +287,25 @@ class _StrikeTitle extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
 
     return LayoutBuilder(
-      builder: (context, c) {
-        // 量出單行文字實際寬度,刪除線才不會畫到空白處
-        final tp = TextPainter(
+      builder: (context, constraints) {
+        // 量出單行文字寬度，避免刪除線畫到文字後方的空白。
+        final painter = TextPainter(
           text: TextSpan(text: text, style: style),
           maxLines: 1,
           ellipsis: '…',
           textDirection: dir,
           textScaler: scaler,
-        )..layout(maxWidth: c.maxWidth);
-        final width = tp.width;
-        tp.dispose();
+        )..layout(maxWidth: constraints.maxWidth);
+        final width = painter.width;
+        painter.dispose();
 
         return TweenAnimationBuilder<double>(
           tween: Tween(end: strike ? 1.0 : 0.0),
           duration: Motion.of(context, Motion.normal),
           curve: Curves.easeOutCubic,
-          builder: (context, v, child) => CustomPaint(
+          builder: (context, value, child) => CustomPaint(
             foregroundPainter: _StrikePainter(
-              progress: v.clamp(0.0, 1.0),
+              progress: value.clamp(0.0, 1.0),
               textWidth: width,
               color: lineColor,
             ),
@@ -284,6 +338,7 @@ class _StrikePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (progress <= 0) return;
+
     final y = size.height * 0.55;
     final paint = Paint()
       ..color = color
@@ -299,11 +354,12 @@ class _StrikePainter extends CustomPainter {
       old.color != color;
 }
 
-/// 單次習慣:自訂打卡按鈕(填色擴張 + 勾選回彈,可中斷)
+/// 單次習慣：點擊後切換完成狀態。
 class _ToggleButton extends ConsumerWidget {
   final HabitItem item;
   final Color color;
   final bool resting;
+
   const _ToggleButton({
     required this.item,
     required this.color,
@@ -314,6 +370,7 @@ class _ToggleButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = S.of(context);
     final done = item.doneToday;
+
     return CheckButton(
       checked: done,
       size: 30,
@@ -326,11 +383,12 @@ class _ToggleButton extends ConsumerWidget {
   }
 }
 
-/// 多次習慣:− 按鈕 + 進度環 + 按鈕。達到目標時進度環彈一下。
+/// 多次習慣：減少次數、顯示進度，或新增一次。
 class _CounterButtons extends ConsumerWidget {
   final HabitItem item;
   final Color color;
   final bool resting;
+
   const _CounterButtons({
     required this.item,
     required this.color,
@@ -352,7 +410,7 @@ class _CounterButtons extends ConsumerWidget {
       children: [
         if (count > 0)
           SizedBox(
-            width: 40,
+            width: 44,
             height: 48,
             child: IconButton(
               padding: EdgeInsets.zero,
@@ -377,9 +435,7 @@ class _CounterButtons extends ConsumerWidget {
                     } else {
                       Haptics.light();
                     }
-                    ref
-                        .read(todayProvider.notifier)
-                        .increment(item.habit.id!);
+                    ref.read(todayProvider.notifier).increment(item.habit.id!);
                   },
             icon: _Pulse(
               trigger: done,
@@ -393,20 +449,19 @@ class _CounterButtons extends ConsumerWidget {
                       tween: Tween(end: (count / target).clamp(0.0, 1.0)),
                       duration: Motion.of(context, Motion.normal),
                       curve: Motion.enter,
-                      builder: (context, v, _) => CircularProgressIndicator(
-                        value: v,
+                      builder: (context, value, _) => CircularProgressIndicator(
+                        value: value,
                         strokeWidth: 3.5,
-                        backgroundColor:
-                            scheme.outline.withValues(alpha: 0.25),
+                        backgroundColor: scheme.outline.withValues(alpha: 0.25),
                         color: ringColor,
                       ),
                     ),
                   ),
                   AnimatedSwitcher(
                     duration: fast,
-                    transitionBuilder: (child, anim) => FadeTransition(
-                      opacity: anim,
-                      child: ScaleTransition(scale: anim, child: child),
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: ScaleTransition(scale: animation, child: child),
                     ),
                     child: Icon(
                       done ? Icons.check : Icons.add,
@@ -425,11 +480,12 @@ class _CounterButtons extends ConsumerWidget {
   }
 }
 
-/// [trigger] 從 false 變 true 時,子元件放大再回彈一次。
+/// [trigger] 從 false 變 true 時，子元件放大再回彈一次。
 /// 系統開啟「減少動態效果」時不播放。
 class _Pulse extends StatefulWidget {
   final bool trigger;
   final Widget child;
+
   const _Pulse({required this.trigger, required this.child});
 
   @override
@@ -444,13 +500,17 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
 
   late final Animation<double> _scale = TweenSequence<double>([
     TweenSequenceItem(
-      tween: Tween(begin: 1.0, end: 1.28)
-          .chain(CurveTween(curve: Curves.easeOut)),
+      tween: Tween(
+        begin: 1.0,
+        end: 1.28,
+      ).chain(CurveTween(curve: Curves.easeOut)),
       weight: 35,
     ),
     TweenSequenceItem(
-      tween: Tween(begin: 1.28, end: 1.0)
-          .chain(CurveTween(curve: Curves.easeOutBack)),
+      tween: Tween(
+        begin: 1.28,
+        end: 1.0,
+      ).chain(CurveTween(curve: Curves.easeOutBack)),
       weight: 65,
     ),
   ]).animate(_c);

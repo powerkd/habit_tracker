@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/glass_kit.dart';
 import '../../core/tokens.dart';
 
@@ -29,8 +30,10 @@ class HelpPage extends StatelessWidget {
               ),
               child: Text(
                 f.$2,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: c.labelSecondary, height: 1.45),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: c.labelSecondary,
+                  height: 1.45,
+                ),
               ),
             ),
           ],
@@ -49,11 +52,29 @@ class HelpPage extends StatelessWidget {
   ];
 
   static const _en = [
-    ('Where is my data?', 'Habits and check-ins are stored only in this phone\'s local database. There is no cloud sync, and uninstalling the app deletes the data. Export a backup from Settings regularly.'),
-    ('How do I make up a missed day?', 'Open a habit, pick a past date on the calendar, then tap Make up. Future dates cannot be selected.'),
-    ('How do I delete a habit?', 'Swipe the card to the right on the Today page. An Undo button appears at the top. To keep the history but hide the habit, archive it instead.'),
-    ('What is the daily target?', 'A habit can require 1 to 20 completions per day. The day counts as done once the target is reached.'),
-    ('How is the streak counted?', 'Only scheduled days count. Missing a rest day does not break your streak.'),
-    ('How do I move to a new phone?', 'Export a backup from Settings on the old phone, copy the file over, then import it from Settings on the new phone.'),
+    (
+      'Where is my data?',
+      'Habits and check-ins are stored only in this phone\'s local database. There is no cloud sync, and uninstalling the app deletes the data. Export a backup from Settings regularly.',
+    ),
+    (
+      'How do I make up a missed day?',
+      'Open a habit, pick a past date on the calendar, then tap Make up. Future dates cannot be selected.',
+    ),
+    (
+      'How do I delete a habit?',
+      'Swipe the card to the right on the Today page. An Undo button appears at the top. To keep the history but hide the habit, archive it instead.',
+    ),
+    (
+      'What is the daily target?',
+      'A habit can require 1 to 20 completions per day. The day counts as done once the target is reached.',
+    ),
+    (
+      'How is the streak counted?',
+      'Only scheduled days count. Missing a rest day does not break your streak.',
+    ),
+    (
+      'How do I move to a new phone?',
+      'Export a backup from Settings on the old phone, copy the file over, then import it from Settings on the new phone.',
+    ),
   ];
 }

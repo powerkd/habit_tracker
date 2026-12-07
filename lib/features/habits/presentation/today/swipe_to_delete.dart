@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/haptics.dart';
 import '../../../../core/motion.dart';
 import '../../../../core/tokens.dart';
@@ -75,9 +76,7 @@ class _SwipeToDeleteState extends State<SwipeToDelete> {
                 duration: dur,
                 curve: Curves.easeOutBack,
                 child: Icon(
-                  reached
-                      ? Icons.delete_rounded
-                      : Icons.delete_outline_rounded,
+                  reached ? Icons.delete_rounded : Icons.delete_outline_rounded,
                   color: Colors.white,
                 ),
               ),

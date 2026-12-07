@@ -37,8 +37,7 @@ class IosColors {
 
   Color _p(Color light, Color dark) => isDark ? dark : light;
 
-  Color get background =>
-      _p(const Color(0xFFF2F2F7), const Color(0xFF000000));
+  Color get background => _p(const Color(0xFFF2F2F7), const Color(0xFF000000));
   Color get card => _p(const Color(0xFFFFFFFF), const Color(0xFF1C1C1E));
   Color get cardElevated =>
       _p(const Color(0xFFFFFFFF), const Color(0xFF2C2C2E));
@@ -48,8 +47,7 @@ class IosColors {
       _p(const Color(0x993C3C43), const Color(0x99EBEBF5));
   Color get labelTertiary =>
       _p(const Color(0x4D3C3C43), const Color(0x4DEBEBF5));
-  Color get separator =>
-      _p(const Color(0x4A3C3C43), const Color(0x99545458));
+  Color get separator => _p(const Color(0x4A3C3C43), const Color(0x99545458));
 
   Color get success => _p(const Color(0xFF34C759), const Color(0xFF30D158));
 }

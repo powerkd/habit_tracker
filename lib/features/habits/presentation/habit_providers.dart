@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/locale_provider.dart';
 import 'package:habit_tracker/core/widget_service.dart';
+
 import '../../../core/date_utils.dart';
 import '../../../core/notification_service.dart';
 import '../data/habit_repository.dart';
@@ -11,9 +12,9 @@ final habitRepositoryProvider = Provider((ref) => HabitRepository());
 
 /// 依目標從次數表算出「達標日」
 Set<String> _completedFrom(Map<String, int> counts, int target) => {
-      for (final e in counts.entries)
-        if (e.value >= target) e.key,
-    };
+  for (final e in counts.entries)
+    if (e.value >= target) e.key,
+};
 
 class HabitItem {
   final Habit habit;
@@ -36,8 +37,7 @@ class HabitDetail {
   final Habit habit;
   final Set<String> completedKeys; // 達標的日期
   final Map<String, int> counts; // 每個有紀錄日期的次數(含未達標)
-  const HabitDetail(this.habit, this.completedKeys,
-      [this.counts = const {}]);
+  const HabitDetail(this.habit, this.completedKeys, [this.counts = const {}]);
 }
 
 class TodayNotifier extends AsyncNotifier<List<HabitItem>> {
@@ -66,11 +66,13 @@ class TodayNotifier extends AsyncNotifier<List<HabitItem>> {
     final now = DateTime.now();
     final list = items
         .where((e) => e.habit.runsOn(now.weekday))
-        .map((e) => WidgetItem(
-              e.habit.name,
-              e.doneToday ? e.habit.dailyTarget : e.todayCount,
-              e.habit.dailyTarget,
-            ))
+        .map(
+          (e) => WidgetItem(
+            e.habit.name,
+            e.doneToday ? e.habit.dailyTarget : e.todayCount,
+            e.habit.dailyTarget,
+          ),
+        )
         .toList();
     WidgetService.instance.sync(list, toDateKey(now), zh: zh);
   }
@@ -91,14 +93,19 @@ class TodayNotifier extends AsyncNotifier<List<HabitItem>> {
     for (final h in habits) {
       final counts = allCounts[h.id!] ?? const <String, int>{};
       final keys = _completedFrom(counts, h.dailyTarget);
-      items.add(HabitItem(
-        habit: h,
-        doneToday: keys.contains(todayKey),
-        todayCount: counts[todayKey] ?? 0,
-        currentStreak:
-            StreakCalculator.current(keys, now, weekdays: h.weekdays),
-        longestStreak: StreakCalculator.longest(keys, weekdays: h.weekdays),
-      ));
+      items.add(
+        HabitItem(
+          habit: h,
+          doneToday: keys.contains(todayKey),
+          todayCount: counts[todayKey] ?? 0,
+          currentStreak: StreakCalculator.current(
+            keys,
+            now,
+            weekdays: h.weekdays,
+          ),
+          longestStreak: StreakCalculator.longest(keys, weekdays: h.weekdays),
+        ),
+      );
     }
     return items;
   }
@@ -129,18 +136,20 @@ class TodayNotifier extends AsyncNotifier<List<HabitItem>> {
     int weekdays = Habit.allDays,
     int dailyTarget = 1,
   }) async {
-    await _repo.addHabit(Habit(
-      name: name.trim(),
-      description: description?.trim().isEmpty ?? true
-          ? null
-          : description!.trim(),
-      iconKey: iconKey,
-      colorValue: colorValue,
-      startDate: toDateKey(DateTime.now()),
-      remindTime: remindTime,
-      weekdays: weekdays,
-      dailyTarget: dailyTarget.clamp(1, Habit.maxDailyTarget),
-    ));
+    await _repo.addHabit(
+      Habit(
+        name: name.trim(),
+        description: description?.trim().isEmpty ?? true
+            ? null
+            : description!.trim(),
+        iconKey: iconKey,
+        colorValue: colorValue,
+        startDate: toDateKey(DateTime.now()),
+        remindTime: remindTime,
+        weekdays: weekdays,
+        dailyTarget: dailyTarget.clamp(1, Habit.maxDailyTarget),
+      ),
+    );
     await _reload();
   }
 
@@ -250,20 +259,19 @@ class TodayNotifier extends AsyncNotifier<List<HabitItem>> {
   Future<void> refresh() => _reload();
 }
 
-final todayProvider =
-    AsyncNotifierProvider<TodayNotifier, List<HabitItem>>(TodayNotifier.new);
+final todayProvider = AsyncNotifierProvider<TodayNotifier, List<HabitItem>>(
+  TodayNotifier.new,
+);
 
-final habitDetailProvider =
-    FutureProvider.family<HabitDetail, int>((ref, habitId) async {
+final habitDetailProvider = FutureProvider.family<HabitDetail, int>((
+  ref,
+  habitId,
+) async {
   final repo = ref.read(habitRepositoryProvider);
   final habit = await repo.getHabit(habitId);
   if (habit == null) throw StateError('找不到習慣');
   final counts = await repo.getLogCounts(habitId);
-  return HabitDetail(
-    habit,
-    _completedFrom(counts, habit.dailyTarget),
-    counts,
-  );
+  return HabitDetail(habit, _completedFrom(counts, habit.dailyTarget), counts);
 });
 
 final archivedProvider = FutureProvider<List<Habit>>((ref) {

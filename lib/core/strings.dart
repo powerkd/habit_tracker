@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../features/habits/domain/weekday_utils.dart';
 
 class S {
@@ -28,16 +29,16 @@ class S {
   String remaining(int n) => _t('還差 $n 個', '$n to go');
   String get noHabits => _t('還沒有任何習慣', 'No habits yet');
   String get noHabitsSub => _t(
-      '從一個小習慣開始,\n每天打卡,累積連續天數。',
-      'Start with one small habit,\ncheck in daily and build a streak.');
+    '從一個小習慣開始,\n每天打卡,累積連續天數。',
+    'Start with one small habit,\ncheck in daily and build a streak.',
+  );
   String get addFirst => _t('新增第一個習慣', 'Add your first habit');
   String get addHabit => _t('新增習慣', 'Add habit');
   String get uncheck => _t('取消完成', 'Mark as not done');
   String get check => _t('標記完成', 'Mark as done');
   String get decrease => _t('減少一次', 'Remove one');
   String get targetReached => _t('今天已達標', 'Target reached today');
-  String tapOnce(int c, int t) =>
-      _t('完成一次，目前 $c／$t', 'Add one, now $c of $t');
+  String tapOnce(int c, int t) => _t('完成一次，目前 $c／$t', 'Add one, now $c of $t');
   String get completed => _t('已完成', 'Done');
   String get notDone => _t('未完成', 'Not done');
   String streak(int n) => _t('連續 $n 天', '$n-day streak');
@@ -45,9 +46,8 @@ class S {
   String deleteFailed(Object e) => _t('刪除失敗：$e', 'Delete failed: $e');
 
   // 里程碑
-  String milestone(String name, int n) => _t(
-      '「$name」已連續 $n 天,太棒了!',
-      '“$name”: $n-day streak, nice work!');
+  String milestone(String name, int n) =>
+      _t('「$name」已連續 $n 天,太棒了!', '“$name”: $n-day streak, nice work!');
 
   // 設定頁
   String get appearance => _t('外觀', 'Appearance');
@@ -58,18 +58,24 @@ class S {
   String get data => _t('資料', 'Data');
   String get archived => _t('已封存的習慣', 'Archived habits');
   String get export => _t('匯出備份', 'Export backup');
-  String get exportSub => _t('存成 JSON 檔,可傳到雲端或其他手機',
-      'Save as a JSON file to share or move to another phone');
+  String get exportSub => _t(
+    '存成 JSON 檔,可傳到雲端或其他手機',
+    'Save as a JSON file to share or move to another phone',
+  );
   String get import => _t('匯入備份', 'Import backup');
-  String get importSub => _t('從 JSON 檔還原(會取代目前資料)',
-      'Restore from a JSON file (replaces current data)');
+  String get importSub => _t(
+    '從 JSON 檔還原(會取代目前資料)',
+    'Restore from a JSON file (replaces current data)',
+  );
   String get backupSubject => _t('Habit Tracker 備份', 'Habit Tracker backup');
   String exportFailed(Object e) => _t('匯出失敗:$e', 'Export failed: $e');
-  String get importWarn => _t('這會取代目前所有習慣與打卡紀錄,確定要繼續嗎?',
-      'This replaces all current habits and check-ins. Continue?');
+  String get importWarn => _t(
+    '這會取代目前所有習慣與打卡紀錄,確定要繼續嗎?',
+    'This replaces all current habits and check-ins. Continue?',
+  );
   String get pickFile => _t('選擇檔案', 'Choose file');
-  String importDone(int h, int l) => _t('匯入完成:$h 個習慣、$l 筆打卡紀錄',
-      'Imported $h habits and $l check-ins');
+  String importDone(int h, int l) =>
+      _t('匯入完成:$h 個習慣、$l 筆打卡紀錄', 'Imported $h habits and $l check-ins');
   String importFailed(Object e) => _t('匯入失敗:$e', 'Import failed: $e');
 
   // 桌面小工具
@@ -79,8 +85,9 @@ class S {
       _t('在桌面顯示今日進度', 'Show today’s progress on your home screen');
   String get pinTitle => _t('手動加入小工具', 'Add the widget manually');
   String get pinBody => _t(
-      '長按桌面空白處 → 小工具 → 找到 habit_tracker → 拖到桌面。',
-      'Long-press the home screen → Widgets → find habit_tracker → drag it onto the home screen.');
+    '長按桌面空白處 → 小工具 → 找到 habit_tracker → 拖到桌面。',
+    'Long-press the home screen → Widgets → find habit_tracker → drag it onto the home screen.',
+  );
   String get ok => _t('知道了', 'OK');
 
   // ── 星期 ──
@@ -119,8 +126,9 @@ class S {
   String get increaseTimes => _t('增加次數', 'Increase');
   String dailyTimesSemantic(int n) => _t('每日次數 $n', 'Daily count $n');
   String get raiseWarn => _t(
-      '提高次數後，過去次數不足的日子會變成未完成，連續天數可能下降。',
-      'Raising the count turns past days that fall short into incomplete, so your streak may drop.');
+    '提高次數後，過去次數不足的日子會變成未完成，連續天數可能下降。',
+    'Raising the count turns past days that fall short into incomplete, so your streak may drop.',
+  );
   String get repeatAndRemind => _t('重複與提醒', 'Repeat & reminder');
   String get repeat => _t('重複', 'Repeat');
   String get everyDay => _t('每天', 'Every day');
@@ -138,8 +146,9 @@ class S {
   // ── 詳情頁 ──
   String get archiveTitle => _t('封存習慣', 'Archive habit');
   String archiveBody(String n) => _t(
-      '「$n」將從今日清單移除，歷史紀錄會保留。',
-      '“$n” will be removed from today’s list. History is kept.');
+    '「$n」將從今日清單移除，歷史紀錄會保留。',
+    '“$n” will be removed from today’s list. History is kept.',
+  );
   String get archiveBtn => _t('封存', 'Archive');
   String get edit => _t('編輯', 'Edit');
   String counterSemantic(String label, int c, int t) =>
@@ -156,8 +165,7 @@ class S {
   String timesValue(int n) => _t('$n 次', '$n');
   String get cancelToday => _t('取消今日完成', 'Undo today');
   String get completeToday => _t('完成今日', 'Complete today');
-  String get restDayStillCheck =>
-      _t('今天休息，仍要打卡', 'Rest day — check in anyway');
+  String get restDayStillCheck => _t('今天休息，仍要打卡', 'Rest day — check in anyway');
   String get monthFormat => _t('月', 'Month');
   String dayStatus({
     required String key,
@@ -170,8 +178,8 @@ class S {
     final state = done
         ? _t('已完成', 'Done')
         : (multi && count > 0
-            ? _t('進行中', 'In progress')
-            : _t('尚未完成', 'Not done'));
+              ? _t('進行中', 'In progress')
+              : _t('尚未完成', 'Not done'));
     final cnt = multi ? (zh ? '（$count/$target）' : ' ($count/$target)') : '';
     final off = scheduled ? '' : _t('（非排程日）', ' (not scheduled)');
     return '$key${zh ? '：' : ': '}$state$cnt$off';
@@ -183,8 +191,9 @@ class S {
   // ── 已封存頁 ──
   String get permDelete => _t('永久刪除', 'Delete permanently');
   String permDeleteBody(String n) => _t(
-      '「$n」與所有打卡紀錄都會被刪除。\n刪除後 6 秒內可以復原。',
-      '“$n” and all check-ins will be deleted.\nYou can undo within 6 seconds.');
+    '「$n」與所有打卡紀錄都會被刪除。\n刪除後 6 秒內可以復原。',
+    '“$n” and all check-ins will be deleted.\nYou can undo within 6 seconds.',
+  );
   String get delete => _t('刪除', 'Delete');
   String restoreFailed(Object e) => _t('復原失敗:$e', 'Undo failed: $e');
   String get noArchived => _t('沒有已封存的習慣', 'No archived habits');

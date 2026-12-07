@@ -11,8 +11,10 @@ void main() {
   group('MilestoneHit', () {
     test('相同內容視為相等', () {
       expect(const MilestoneHit(1, 7), const MilestoneHit(1, 7));
-      expect(const MilestoneHit(1, 7).hashCode,
-          const MilestoneHit(1, 7).hashCode);
+      expect(
+        const MilestoneHit(1, 7).hashCode,
+        const MilestoneHit(1, 7).hashCode,
+      );
     });
 
     test('內容不同則不相等', () {
@@ -69,28 +71,19 @@ void main() {
     });
 
     test('多個習慣同時達標時,回傳 after 中的第一個', () {
-      final hit = findMilestone(
-        {1: 6, 2: 29},
-        {1: 7, 2: 30},
-      );
+      final hit = findMilestone({1: 6, 2: 29}, {1: 7, 2: 30});
       expect(hit, const MilestoneHit(1, 7));
     });
 
     test('只有其中一個習慣達標時,回傳該習慣', () {
-      final hit = findMilestone(
-        {1: 3, 2: 29},
-        {1: 4, 2: 30},
-      );
+      final hit = findMilestone({1: 3, 2: 29}, {1: 4, 2: 30});
       expect(hit, const MilestoneHit(2, 30));
     });
   });
 
   group('becameAllDone', () {
     test('[true,false] → [true,true] 回傳 true', () {
-      expect(
-        becameAllDone(before: [true, false], after: [true, true]),
-        isTrue,
-      );
+      expect(becameAllDone(before: [true, false], after: [true, true]), isTrue);
     });
 
     test('全部 false → 全部 true 回傳 true', () {
@@ -101,10 +94,7 @@ void main() {
     });
 
     test('原本就全部完成,再次通知不會重複觸發', () {
-      expect(
-        becameAllDone(before: [true, true], after: [true, true]),
-        isFalse,
-      );
+      expect(becameAllDone(before: [true, true], after: [true, true]), isFalse);
     });
 
     test('仍有未完成回傳 false', () {
@@ -146,8 +136,7 @@ void main() {
 
   group('splitByWeekday', () {
     // 假設每個項目是 (id, 有排程的星期集合)
-    bool runsOn((int, Set<int>) item, int weekday) =>
-        item.$2.contains(weekday);
+    bool runsOn((int, Set<int>) item, int weekday) => item.$2.contains(weekday);
 
     final everyDay = (1, {1, 2, 3, 4, 5, 6, 7});
     final weekdays = (2, {1, 2, 3, 4, 5});

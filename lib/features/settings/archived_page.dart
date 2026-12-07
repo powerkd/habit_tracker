@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/glass_kit.dart';
+
 import '../../core/haptics.dart';
 import '../../core/strings.dart';
 import '../../core/toast.dart';
@@ -13,7 +14,10 @@ class ArchivedPage extends ConsumerWidget {
   const ArchivedPage({super.key});
 
   Future<void> _confirmDelete(
-      BuildContext context, WidgetRef ref, Habit habit) async {
+    BuildContext context,
+    WidgetRef ref,
+    Habit habit,
+  ) async {
     final s = S.of(context);
     // await 之前先取得,之後不必再用 BuildContext
     final overlay = Overlay.of(context, rootOverlay: true);
@@ -26,8 +30,9 @@ class ArchivedPage extends ConsumerWidget {
         content: Text(s.permDeleteBody(habit.name)),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(s.cancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(s.cancel),
+          ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Tone.danger,

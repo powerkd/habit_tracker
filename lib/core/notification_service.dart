@@ -64,22 +64,27 @@ class NotificationService {
     final id = int.tryParse(payload ?? '');
     if (id == null) return;
     navigatorKey.currentState?.push(
-      MaterialPageRoute(
-        builder: (_) => HabitDetailPage(habitId: id),
-      ),
+      MaterialPageRoute(builder: (_) => HabitDetailPage(habitId: id)),
     );
   }
 
   /// 設定提醒時呼叫，會跳出系統授權視窗。回傳是否已授權。
   Future<bool> requestPermission() async {
     if (!_ready) return false;
-    final android = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
-    final ios = _plugin.resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    final ios = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
     final a = await android?.requestNotificationsPermission();
-    final i =
-        await ios?.requestPermissions(alert: true, badge: true, sound: true);
+    final i = await ios?.requestPermissions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
     return (a ?? i ?? true);
   }
 
@@ -95,7 +100,12 @@ class NotificationService {
   }
 
   Future<void> _schedule(
-      int habitId, String name, String hhmm, int weekdays, bool zh) async {
+    int habitId,
+    String name,
+    String hhmm,
+    int weekdays,
+    bool zh,
+  ) async {
     final parts = hhmm.split(':');
     final hour = int.parse(parts[0]);
     final minute = int.parse(parts[1]);
@@ -128,10 +138,15 @@ class NotificationService {
   /// 下一次觸發時間。weekday 為 null 代表任何一天
   tz.TZDateTime _nextOccurrence(int hour, int minute, int? weekday) {
     final now = tz.TZDateTime.now(tz.local);
-    var when =
-        tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
-    while (when.isBefore(now) ||
-        (weekday != null && when.weekday != weekday)) {
+    var when = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      hour,
+      minute,
+    );
+    while (when.isBefore(now) || (weekday != null && when.weekday != weekday)) {
       when = when.add(const Duration(days: 1));
     }
     return when;

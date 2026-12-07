@@ -43,5 +43,4 @@ List<int> habitColorChoices(int? current) {
   return [current, ...habitColors];
 }
 
-IconData iconFor(String key) =>
-    habitIcons[key] ?? Icons.check_circle_outline;
+IconData iconFor(String key) => habitIcons[key] ?? Icons.check_circle_outline;

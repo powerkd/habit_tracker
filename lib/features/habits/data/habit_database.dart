@@ -6,9 +6,9 @@ class HabitDatabase {
 
   /// 快取 Future:多處同時第一次呼叫也只會開啟一次
   static Future<Database> get instance => _opening ??= _open().catchError((e) {
-        _opening = null; // 開啟失敗時允許重試
-        throw e;
-      });
+    _opening = null; // 開啟失敗時允許重試
+    throw e;
+  });
 
   static Future<Database> _open() async {
     final path = join(await getDatabasesPath(), 'habit_tracker.db');
@@ -88,12 +88,14 @@ class HabitDatabase {
     }
     if (!hasHabit('weekdays')) {
       await db.execute(
-          'ALTER TABLE habits ADD COLUMN weekdays INTEGER NOT NULL DEFAULT 127');
+        'ALTER TABLE habits ADD COLUMN weekdays INTEGER NOT NULL DEFAULT 127',
+      );
     }
     // v5:每日目標次數。舊習慣預設 1,行為不變
     if (!hasHabit('daily_target')) {
       await db.execute(
-          'ALTER TABLE habits ADD COLUMN daily_target INTEGER NOT NULL DEFAULT 1');
+        'ALTER TABLE habits ADD COLUMN daily_target INTEGER NOT NULL DEFAULT 1',
+      );
     }
 
     final logCols = await db.rawQuery('PRAGMA table_info(habit_logs)');
@@ -102,7 +104,8 @@ class HabitDatabase {
     // v5:當天完成次數。舊紀錄預設 1,搭配目標 1 仍算完成
     if (!hasLog('count')) {
       await db.execute(
-          'ALTER TABLE habit_logs ADD COLUMN count INTEGER NOT NULL DEFAULT 1');
+        'ALTER TABLE habit_logs ADD COLUMN count INTEGER NOT NULL DEFAULT 1',
+      );
     }
   }
 }

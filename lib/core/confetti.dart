@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// 一次性的彩帶噴發。自動播放,播完後畫面是空的。
@@ -31,8 +32,10 @@ class ConfettiBurst extends StatefulWidget {
 
 class _ConfettiBurstState extends State<ConfettiBurst>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: widget.duration);
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
   late final List<_Particle> _particles = _generate();
   bool _started = false;
 
@@ -143,7 +146,8 @@ class _ConfettiPainter extends CustomPainter {
 
     for (final e in particles) {
       final x = ox + e.vx * size.height * dragT;
-      final y = oy +
+      final y =
+          oy +
           e.vy * size.height * dragT +
           0.5 * _gravity * size.height * t * t;
       if (y > size.height + 40) continue;

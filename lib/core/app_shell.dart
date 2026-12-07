@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../features/habits/presentation/habit_form_page.dart';
 import '../features/habits/presentation/today/today_page.dart';
 import '../features/settings/settings_page.dart';
@@ -45,10 +46,7 @@ class _AppShellState extends State<AppShell> {
             Positioned.fill(
               child: IndexedStack(
                 index: _index,
-                children: const [
-                  TodayPage(),
-                  SettingsPage(),
-                ],
+                children: const [TodayPage(), SettingsPage()],
               ),
             ),
             Positioned(

@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 
@@ -18,8 +19,11 @@ class WidgetService {
   static const qualifiedName = 'com.example.habit_tracker.HabitWidgetProvider';
   static const _maxRows = 4;
 
-  Future<void> sync(List<WidgetItem> items, String dateKey,
-      {required bool zh}) async {
+  Future<void> sync(
+    List<WidgetItem> items,
+    String dateKey, {
+    required bool zh,
+  }) async {
     if (!Platform.isAndroid) return;
     try {
       final done = items.where((e) => e.done).length;
@@ -28,19 +32,27 @@ class WidgetService {
       await HomeWidget.saveWidgetData<int>('total', items.length);
       await HomeWidget.saveWidgetData<String>('t_title', zh ? '今天' : 'Today');
       await HomeWidget.saveWidgetData<String>(
-          't_empty', zh ? '今天沒有排程' : 'Nothing scheduled');
+        't_empty',
+        zh ? '今天沒有排程' : 'Nothing scheduled',
+      );
       await HomeWidget.saveWidgetData<String>(
-          't_stale', zh ? '點開更新今日進度' : 'Open to refresh');
+        't_stale',
+        zh ? '點開更新今日進度' : 'Open to refresh',
+      );
 
       final sorted = [...items]
         ..sort((a, b) => (a.done ? 1 : 0).compareTo(b.done ? 1 : 0));
       for (var i = 0; i < _maxRows; i++) {
         await HomeWidget.saveWidgetData<String>(
-            'row$i', i < sorted.length ? _line(sorted[i]) : '');
+          'row$i',
+          i < sorted.length ? _line(sorted[i]) : '',
+        );
       }
       final more = items.length - _maxRows;
       await HomeWidget.saveWidgetData<String>(
-          'more', more > 0 ? (zh ? '還有 $more 項' : '$more more') : '');
+        'more',
+        more > 0 ? (zh ? '還有 $more 項' : '$more more') : '',
+      );
       await HomeWidget.updateWidget(name: providerName);
     } catch (e) {
       debugPrint('更新小工具失敗：$e');

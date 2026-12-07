@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:habit_tracker/core/date_utils.dart';
+
 import '../../../core/app_settings.dart';
 import '../../../core/glass_kit.dart';
 import '../../../core/haptics.dart';
@@ -61,17 +62,17 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
   DateTime? _selected;
 
   Widget _heroIcon(IconData icon, Color color) => Hero(
-        tag: 'habit_icon_${widget.habitId}',
-        child: Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(Radii.tile + 2),
-          ),
-          child: Icon(icon, color: color, size: 28),
-        ),
-      );
+    tag: 'habit_icon_${widget.habitId}',
+    child: Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(Radii.tile + 2),
+      ),
+      child: Icon(icon, color: color, size: 28),
+    ),
+  );
 
   Future<void> _confirmArchive(String name) async {
     final s = S.of(context);
@@ -82,11 +83,13 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
         content: Text(s.archiveBody(name)),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(s.cancel)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(s.cancel),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(s.archiveBtn)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(s.archiveBtn),
+          ),
         ],
       ),
     );
@@ -121,24 +124,31 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: c.labelSecondary)),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: c.labelSecondary,
+                    ),
+                  ),
                   const SizedBox(height: 2),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         '$count／$target',
-                        style: theme.textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       if (done) ...[
                         const SizedBox(width: 6),
-                        Icon(Icons.check_circle_rounded,
-                            size: 20, color: color),
+                        Icon(
+                          Icons.check_circle_rounded,
+                          size: 20,
+                          color: color,
+                        ),
                       ],
                     ],
                   ),
@@ -174,8 +184,9 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final async = ref.watch(habitDetailProvider(widget.habitId));
-    final mondayStart =
-        ref.watch(appSettingsProvider.select((v) => v.mondayStart));
+    final mondayStart = ref.watch(
+      appSettingsProvider.select((v) => v.mondayStart),
+    );
 
     return async.when(
       skipLoadingOnReload: true,
@@ -188,18 +199,22 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
                 children: [
                   _Card(
-                    child: Row(children: [
-                      _heroIcon(
-                        iconFor(widget.previewIconKey!),
-                        widget.previewColor ?? kAccent,
-                      ),
-                    ]),
+                    child: Row(
+                      children: [
+                        _heroIcon(
+                          iconFor(widget.previewIconKey!),
+                          widget.previewColor ?? kAccent,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
       ),
       error: (e, _) => GlassScaffold(
-          appBar: AppBar(), body: Center(child: Text(s.loadFailed(e)))),
+        appBar: AppBar(),
+        body: Center(child: Text(s.loadFailed(e))),
+      ),
       data: (d) {
         final theme = Theme.of(context);
         final c = IosColors.of(context);
@@ -229,25 +244,27 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
         final selectedDone = d.completedKeys.contains(selectedKey);
         final selectedCount = d.counts[selectedKey] ?? 0;
         final selectedIsToday = selectedKey == todayKey;
-        final selectedScheduled =
-            weekdayRuns(habit.weekdays, selected.weekday);
+        final selectedScheduled = weekdayRuns(habit.weekdays, selected.weekday);
         final todayScheduled = weekdayRuns(habit.weekdays, today.weekday);
 
         final schedule = s.scheduleLabel(habit.weekdays);
 
         /// 日曆格:達標、部分完成、排程
-        Widget cell(DateTime day,
-                {bool isToday = false, bool isSelected = false}) =>
-            _DayCell(
-              day: day,
-              color: color,
-              done: d.completedKeys.contains(toDateKey(day)),
-              partial: !d.completedKeys.contains(toDateKey(day)) &&
-                  (d.counts[toDateKey(day)] ?? 0) > 0,
-              scheduled: weekdayRuns(habit.weekdays, day.weekday),
-              isToday: isToday,
-              isSelected: isSelected,
-            );
+        Widget cell(
+          DateTime day, {
+          bool isToday = false,
+          bool isSelected = false,
+        }) => _DayCell(
+          day: day,
+          color: color,
+          done: d.completedKeys.contains(toDateKey(day)),
+          partial:
+              !d.completedKeys.contains(toDateKey(day)) &&
+              (d.counts[toDateKey(day)] ?? 0) > 0,
+          scheduled: weekdayRuns(habit.weekdays, day.weekday),
+          isToday: isToday,
+          isSelected: isSelected,
+        );
 
         return GlassScaffold(
           appBar: AppBar(
@@ -283,20 +300,26 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                         children: [
                           if (habit.description != null &&
                               habit.description!.isNotEmpty) ...[
-                            Text(habit.description!,
-                                style: theme.textTheme.bodyLarge),
+                            Text(
+                              habit.description!,
+                              style: theme.textTheme.bodyLarge,
+                            ),
                             const SizedBox(height: 4),
                           ],
                           Row(
                             children: [
-                              Icon(Icons.calendar_today_rounded,
-                                  size: 14, color: c.labelSecondary),
+                              Icon(
+                                Icons.calendar_today_rounded,
+                                size: 14,
+                                color: c.labelSecondary,
+                              ),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   schedule,
-                                  style: theme.textTheme.bodyMedium
-                                      ?.copyWith(color: c.labelSecondary),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: c.labelSecondary,
+                                  ),
                                 ),
                               ),
                             ],
@@ -305,16 +328,18 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                             const SizedBox(height: 2),
                             Text(
                               s.targetPerDay(target),
-                              style: theme.textTheme.bodyMedium
-                                  ?.copyWith(color: c.labelSecondary),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: c.labelSecondary,
+                              ),
                             ),
                           ],
                           if (habit.remindTime != null) ...[
                             const SizedBox(height: 2),
                             Text(
                               s.remindAt(habit.remindTime!),
-                              style: theme.textTheme.bodyMedium
-                                  ?.copyWith(color: c.labelSecondary),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: c.labelSecondary,
+                              ),
                             ),
                           ],
                         ],
@@ -363,18 +388,14 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                   onMinus: todayCount > 0
                       ? () {
                           Haptics.light();
-                          ref
-                              .read(todayProvider.notifier)
-                              .decrement(habit.id!);
+                          ref.read(todayProvider.notifier).decrement(habit.id!);
                         }
                       : null,
                   onPlus: doneToday
                       ? null
                       : () {
                           Haptics.light();
-                          ref
-                              .read(todayProvider.notifier)
-                              .increment(habit.id!);
+                          ref.read(todayProvider.notifier).increment(habit.id!);
                         },
                 )
               else
@@ -414,9 +435,11 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                               foregroundColor: onColor,
                             ),
                             icon: const Icon(Icons.check),
-                            label: Text(todayScheduled
-                                ? s.completeToday
-                                : s.restDayStillCheck),
+                            label: Text(
+                              todayScheduled
+                                  ? s.completeToday
+                                  : s.restDayStillCheck,
+                            ),
                             onPressed: () {
                               Haptics.light();
                               ref
@@ -477,8 +500,9 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                     target: target,
                     scheduled: selectedScheduled,
                   ),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: c.labelSecondary),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: c.labelSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -514,8 +538,7 @@ class _HabitDetailPageState extends ConsumerState<HabitDetailPage> {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
                     ),
-                    icon:
-                        Icon(selectedDone ? Icons.undo : Icons.edit_calendar),
+                    icon: Icon(selectedDone ? Icons.undo : Icons.edit_calendar),
                     label: Text(selectedDone ? s.cancelThatDay : s.makeUp),
                     onPressed: () {
                       Haptics.light();
@@ -565,7 +588,9 @@ class _StatBox extends StatelessWidget {
                     Text(
                       value,
                       style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 16),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
                     ),
                   ],
                 ),
@@ -618,13 +643,13 @@ class _DayCell extends StatelessWidget {
         color: done
             ? color
             : partial
-                ? color.withValues(alpha: 0.28)
-                : null,
+            ? color.withValues(alpha: 0.28)
+            : null,
         border: isSelected
             ? Border.all(color: onSurface, width: 2)
             : isToday
-                ? Border.all(color: color, width: 2)
-                : null,
+            ? Border.all(color: color, width: 2)
+            : null,
       ),
       child: Text(
         '${day.day}',
@@ -632,8 +657,8 @@ class _DayCell extends StatelessWidget {
           color: done
               ? _onColor(color)
               : dim
-                  ? onSurface.withValues(alpha: 0.3)
-                  : onSurface,
+              ? onSurface.withValues(alpha: 0.3)
+              : onSurface,
           fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
         ),
       ),

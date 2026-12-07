@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+
 import '../domain/habit.dart';
 import 'habit_database.dart';
 
@@ -15,11 +16,18 @@ class HabitRepository {
   Future<DeletedHabitSnapshot?> deleteHabitWithSnapshot(int id) async {
     final db = await HabitDatabase.instance;
     return db.transaction((txn) async {
-      final rows = await txn.query('habits',
-          where: 'id = ?', whereArgs: [id], limit: 1);
+      final rows = await txn.query(
+        'habits',
+        where: 'id = ?',
+        whereArgs: [id],
+        limit: 1,
+      );
       if (rows.isEmpty) return null;
-      final logs = await txn
-          .query('habit_logs', where: 'habit_id = ?', whereArgs: [id]);
+      final logs = await txn.query(
+        'habit_logs',
+        where: 'habit_id = ?',
+        whereArgs: [id],
+      );
 
       await txn.delete('habit_logs', where: 'habit_id = ?', whereArgs: [id]);
       await txn.delete('habits', where: 'id = ?', whereArgs: [id]);
@@ -35,12 +43,18 @@ class HabitRepository {
   Future<void> restoreSnapshot(DeletedHabitSnapshot s) async {
     final db = await HabitDatabase.instance;
     await db.transaction((txn) async {
-      await txn.insert('habits', s.habit,
-          conflictAlgorithm: ConflictAlgorithm.replace);
+      await txn.insert(
+        'habits',
+        s.habit,
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
       final batch = txn.batch();
       for (final row in s.logs) {
-        batch.insert('habit_logs', row,
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        batch.insert(
+          'habit_logs',
+          row,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
       }
       await batch.commit(noResult: true);
     });
@@ -71,7 +85,8 @@ class HabitRepository {
     final db = await HabitDatabase.instance;
     // 新習慣排在最後
     final r = await db.rawQuery(
-        'SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM habits');
+      'SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM habits',
+    );
     final next = (r.first['n'] as int?) ?? 0;
 
     final map = habit.toMap()
@@ -105,8 +120,12 @@ class HabitRepository {
     await db.transaction((txn) async {
       final batch = txn.batch();
       for (var i = 0; i < orderedIds.length; i++) {
-        batch.update('habits', {'sort_order': i},
-            where: 'id = ?', whereArgs: [orderedIds[i]]);
+        batch.update(
+          'habits',
+          {'sort_order': i},
+          where: 'id = ?',
+          whereArgs: [orderedIds[i]],
+        );
       }
       await batch.commit(noResult: true);
     });
@@ -114,8 +133,12 @@ class HabitRepository {
 
   Future<void> archiveHabit(int id) async {
     final db = await HabitDatabase.instance;
-    await db.update('habits', {'is_archived': 1},
-        where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'habits',
+      {'is_archived': 1},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<List<Habit>> getArchivedHabits() async {
@@ -130,8 +153,12 @@ class HabitRepository {
 
   Future<void> unarchiveHabit(int id) async {
     final db = await HabitDatabase.instance;
-    await db.update('habits', {'is_archived': 0},
-        where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'habits',
+      {'is_archived': 0},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   /// 永久刪除習慣與其所有打卡紀錄
@@ -146,11 +173,14 @@ class HabitRepository {
   /// 達標的日期(次數 >= 每日目標)。連續天數只用這個計算。
   Future<Set<String>> getCompletedKeys(int habitId) async {
     final db = await HabitDatabase.instance;
-    final rows = await db.rawQuery('''
+    final rows = await db.rawQuery(
+      '''
       SELECT l.date_key FROM habit_logs l
       JOIN habits h ON h.id = l.habit_id
       WHERE l.habit_id = ? AND l.count >= h.daily_target
-    ''', [habitId]);
+    ''',
+      [habitId],
+    );
     return rows.map((r) => r['date_key'] as String).toSet();
   }
 
@@ -179,8 +209,7 @@ class HabitRepository {
     final result = <int, Map<String, int>>{};
     for (final r in rows) {
       final id = r['habit_id'] as int;
-      (result[id] ??= {})[r['date_key'] as String] =
-          (r['count'] as int?) ?? 1;
+      (result[id] ??= {})[r['date_key'] as String] = (r['count'] as int?) ?? 1;
     }
     return result;
   }
@@ -189,19 +218,23 @@ class HabitRepository {
   Future<int> increment(int habitId, String dateKey) async {
     final db = await HabitDatabase.instance;
     return db.transaction((txn) async {
-      final h = await txn.query('habits',
-          columns: ['daily_target'],
-          where: 'id = ?',
-          whereArgs: [habitId],
-          limit: 1);
+      final h = await txn.query(
+        'habits',
+        columns: ['daily_target'],
+        where: 'id = ?',
+        whereArgs: [habitId],
+        limit: 1,
+      );
       if (h.isEmpty) return 0;
       final target = (h.first['daily_target'] as int?) ?? 1;
 
-      final rows = await txn.query('habit_logs',
-          columns: ['count'],
-          where: 'habit_id = ? AND date_key = ?',
-          whereArgs: [habitId, dateKey],
-          limit: 1);
+      final rows = await txn.query(
+        'habit_logs',
+        columns: ['count'],
+        where: 'habit_id = ? AND date_key = ?',
+        whereArgs: [habitId, dateKey],
+        limit: 1,
+      );
       final current = rows.isEmpty ? 0 : ((rows.first['count'] as int?) ?? 1);
       if (current >= target) return current;
 
@@ -213,9 +246,12 @@ class HabitRepository {
           'completed_at': DateTime.now().toUtc().toIso8601String(),
         });
       } else {
-        await txn.update('habit_logs', {'count': current + 1},
-            where: 'habit_id = ? AND date_key = ?',
-            whereArgs: [habitId, dateKey]);
+        await txn.update(
+          'habit_logs',
+          {'count': current + 1},
+          where: 'habit_id = ? AND date_key = ?',
+          whereArgs: [habitId, dateKey],
+        );
       }
       return current + 1;
     });
@@ -225,22 +261,29 @@ class HabitRepository {
   Future<int> decrement(int habitId, String dateKey) async {
     final db = await HabitDatabase.instance;
     return db.transaction((txn) async {
-      final rows = await txn.query('habit_logs',
-          columns: ['count'],
-          where: 'habit_id = ? AND date_key = ?',
-          whereArgs: [habitId, dateKey],
-          limit: 1);
+      final rows = await txn.query(
+        'habit_logs',
+        columns: ['count'],
+        where: 'habit_id = ? AND date_key = ?',
+        whereArgs: [habitId, dateKey],
+        limit: 1,
+      );
       if (rows.isEmpty) return 0;
       final current = (rows.first['count'] as int?) ?? 1;
       if (current <= 1) {
-        await txn.delete('habit_logs',
-            where: 'habit_id = ? AND date_key = ?',
-            whereArgs: [habitId, dateKey]);
+        await txn.delete(
+          'habit_logs',
+          where: 'habit_id = ? AND date_key = ?',
+          whereArgs: [habitId, dateKey],
+        );
         return 0;
       }
-      await txn.update('habit_logs', {'count': current - 1},
-          where: 'habit_id = ? AND date_key = ?',
-          whereArgs: [habitId, dateKey]);
+      await txn.update(
+        'habit_logs',
+        {'count': current - 1},
+        where: 'habit_id = ? AND date_key = ?',
+        whereArgs: [habitId, dateKey],
+      );
       return current - 1;
     });
   }
@@ -249,24 +292,22 @@ class HabitRepository {
   Future<void> complete(int habitId, String dateKey) async {
     final db = await HabitDatabase.instance;
     await db.transaction((txn) async {
-      final h = await txn.query('habits',
-          columns: ['daily_target'],
-          where: 'id = ?',
-          whereArgs: [habitId],
-          limit: 1);
+      final h = await txn.query(
+        'habits',
+        columns: ['daily_target'],
+        where: 'id = ?',
+        whereArgs: [habitId],
+        limit: 1,
+      );
       if (h.isEmpty) return;
       final target = (h.first['daily_target'] as int?) ?? 1;
 
-      await txn.insert(
-        'habit_logs',
-        {
-          'habit_id': habitId,
-          'date_key': dateKey,
-          'count': target,
-          'completed_at': DateTime.now().toUtc().toIso8601String(),
-        },
-        conflictAlgorithm: ConflictAlgorithm.ignore,
-      );
+      await txn.insert('habit_logs', {
+        'habit_id': habitId,
+        'date_key': dateKey,
+        'count': target,
+        'completed_at': DateTime.now().toUtc().toIso8601String(),
+      }, conflictAlgorithm: ConflictAlgorithm.ignore);
       await txn.update(
         'habit_logs',
         {'count': target},
@@ -279,8 +320,10 @@ class HabitRepository {
   /// 清除該日全部次數
   Future<void> uncomplete(int habitId, String dateKey) async {
     final db = await HabitDatabase.instance;
-    await db.delete('habit_logs',
-        where: 'habit_id = ? AND date_key = ?',
-        whereArgs: [habitId, dateKey]);
+    await db.delete(
+      'habit_logs',
+      where: 'habit_id = ? AND date_key = ?',
+      whereArgs: [habitId, dateKey],
+    );
   }
 }

@@ -168,197 +168,211 @@ class SettingsPage extends ConsumerWidget {
         padding: const EdgeInsets.only(bottom: 120),
         children: [
           SectionHeader(s.appearance),
-          GroupedCard(children: [
-            _PickerRow<ThemeMode>(
-              title: s.appearance,
-              value: mode,
-              options: {
-                ThemeMode.system: s.system,
-                ThemeMode.light: s.light,
-                ThemeMode.dark: s.dark,
-              },
-              onChanged: (v) =>
-                  ref.read(themeModeProvider.notifier).setMode(v),
-            ),
-            _PickerRow<String>(
-              title: s.language,
-              value: locale.languageCode == 'zh' ? 'zh' : 'en',
-              options: const {'zh': '繁體中文', 'en': 'English'},
-              onChanged: (v) => ref
-                  .read(localeProvider.notifier)
-                  .set(v == 'zh' ? kZh : kEn),
-            ),
-            // 主題色
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(s.accentTitle, style: theme.textTheme.bodyLarge),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (var i = 0; i < kAccentChoices.length; i++)
-                        Semantics(
-                          button: true,
-                          selected: cfg.accent == i,
-                          label: '${s.accentTitle} ${kAccentChoices[i].name}',
-                          excludeSemantics: true,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              Haptics.selection();
-                              cfgN.setAccent(i);
-                            },
-                            child: SizedBox(
-                              width: 40,
-                              height: 40,
-                              child: Center(
-                                child: Container(
-                                  width: 30,
-                                  height: 30,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: dark
-                                        ? kAccentChoices[i].dark
-                                        : kAccentChoices[i].light,
+          GroupedCard(
+            children: [
+              _PickerRow<ThemeMode>(
+                title: s.appearance,
+                value: mode,
+                options: {
+                  ThemeMode.system: s.system,
+                  ThemeMode.light: s.light,
+                  ThemeMode.dark: s.dark,
+                },
+                onChanged: (v) =>
+                    ref.read(themeModeProvider.notifier).setMode(v),
+              ),
+              _PickerRow<String>(
+                title: s.language,
+                value: locale.languageCode == 'zh' ? 'zh' : 'en',
+                options: const {'zh': '繁體中文', 'en': 'English'},
+                onChanged: (v) => ref
+                    .read(localeProvider.notifier)
+                    .set(v == 'zh' ? kZh : kEn),
+              ),
+              // 主題色
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(s.accentTitle, style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (var i = 0; i < kAccentChoices.length; i++)
+                          Semantics(
+                            button: true,
+                            selected: cfg.accent == i,
+                            label: '${s.accentTitle} ${kAccentChoices[i].name}',
+                            excludeSemantics: true,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                Haptics.selection();
+                                cfgN.setAccent(i);
+                              },
+                              child: SizedBox(
+                                width: 40,
+                                height: 40,
+                                child: Center(
+                                  child: Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: dark
+                                          ? kAccentChoices[i].dark
+                                          : kAccentChoices[i].light,
+                                    ),
+                                    child: cfg.accent == i
+                                        ? const Icon(
+                                            Icons.check,
+                                            size: 18,
+                                            color: Colors.white,
+                                          )
+                                        : null,
                                   ),
-                                  child: cfg.accent == i
-                                      ? const Icon(Icons.check,
-                                          size: 18, color: Colors.white)
-                                      : null,
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           SectionHeader(s.feedbackSection),
-          GroupedCard(children: [
-            _SwitchRow(
-              icon: Icons.vibration,
-              title: s.hapticsTitle,
-              subtitle: s.hapticsSub,
-              value: cfg.haptics,
-              onChanged: cfgN.setHaptics,
-            ),
-            _SwitchRow(
-              icon: Icons.celebration_outlined,
-              title: s.celebrateTitle,
-              subtitle: s.celebrateSub,
-              value: cfg.celebrate,
-              onChanged: cfgN.setCelebrate,
-            ),
-            _SwitchRow(
-              icon: Icons.local_fire_department_outlined,
-              title: s.milestoneTitle,
-              subtitle: s.milestoneSub,
-              value: cfg.milestones,
-              onChanged: cfgN.setMilestones,
-            ),
-          ]),
+          GroupedCard(
+            children: [
+              _SwitchRow(
+                icon: Icons.vibration,
+                title: s.hapticsTitle,
+                subtitle: s.hapticsSub,
+                value: cfg.haptics,
+                onChanged: cfgN.setHaptics,
+              ),
+              _SwitchRow(
+                icon: Icons.celebration_outlined,
+                title: s.celebrateTitle,
+                subtitle: s.celebrateSub,
+                value: cfg.celebrate,
+                onChanged: cfgN.setCelebrate,
+              ),
+              _SwitchRow(
+                icon: Icons.local_fire_department_outlined,
+                title: s.milestoneTitle,
+                subtitle: s.milestoneSub,
+                value: cfg.milestones,
+                onChanged: cfgN.setMilestones,
+              ),
+            ],
+          ),
           SectionHeader(s.displaySection),
-          GroupedCard(children: [
-            _PickerRow<bool>(
-              title: s.weekStartTitle,
-              value: cfg.mondayStart,
-              options: {true: s.monday, false: s.sunday},
-              onChanged: cfgN.setMondayStart,
-            ),
-            _SwitchRow(
-              icon: Icons.bedtime_outlined,
-              title: s.showRestTitle,
-              subtitle: s.showRestSub,
-              value: cfg.showRest,
-              onChanged: cfgN.setShowRest,
-            ),
-          ]),
+          GroupedCard(
+            children: [
+              _PickerRow<bool>(
+                title: s.weekStartTitle,
+                value: cfg.mondayStart,
+                options: {true: s.monday, false: s.sunday},
+                onChanged: cfgN.setMondayStart,
+              ),
+              _SwitchRow(
+                icon: Icons.bedtime_outlined,
+                title: s.showRestTitle,
+                subtitle: s.showRestSub,
+                value: cfg.showRest,
+                onChanged: cfgN.setShowRest,
+              ),
+            ],
+          ),
           if (Platform.isAndroid) ...[
             SectionHeader(s.homeScreen),
-            GroupedCard(children: [
-              GroupedRow(
-                icon: Icons.widgets_outlined,
-                title: s.addWidget,
-                subtitle: s.addWidgetSub,
-                onTap: () => _pinWidget(context),
-              ),
-            ]),
+            GroupedCard(
+              children: [
+                GroupedRow(
+                  icon: Icons.widgets_outlined,
+                  title: s.addWidget,
+                  subtitle: s.addWidgetSub,
+                  onTap: () => _pinWidget(context),
+                ),
+              ],
+            ),
           ],
           SectionHeader(s.data),
-          GroupedCard(children: [
-            GroupedRow(
-              icon: Icons.archive_outlined,
-              title: s.archived,
-              trailing: Icon(Icons.chevron_right, color: c.labelTertiary),
-              onTap: () => Navigator.push(
-                context,
-                appRoute(const ArchivedPage()),
+          GroupedCard(
+            children: [
+              GroupedRow(
+                icon: Icons.archive_outlined,
+                title: s.archived,
+                trailing: Icon(Icons.chevron_right, color: c.labelTertiary),
+                onTap: () =>
+                    Navigator.push(context, appRoute(const ArchivedPage())),
               ),
-            ),
-            GroupedRow(
-              icon: Icons.upload_file_outlined,
-              title: s.export,
-              subtitle: s.exportSub,
-              onTap: () => _export(context),
-            ),
-            GroupedRow(
-              icon: Icons.download_outlined,
-              title: s.import,
-              subtitle: s.importSub,
-              onTap: () => _import(context, ref),
-            ),
-          ]),
+              GroupedRow(
+                icon: Icons.upload_file_outlined,
+                title: s.export,
+                subtitle: s.exportSub,
+                onTap: () => _export(context),
+              ),
+              GroupedRow(
+                icon: Icons.download_outlined,
+                title: s.import,
+                subtitle: s.importSub,
+                onTap: () => _import(context, ref),
+              ),
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(32, 12, 32, 0),
             child: Text(
               s.dataNote,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: c.labelSecondary, fontSize: 13),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: c.labelSecondary,
+                fontSize: 13,
+              ),
             ),
           ),
           SectionHeader(s.helpSupportSection),
-          GroupedCard(children: [
-            GroupedRow(
-              icon: Icons.help_outline_rounded,
-              title: s.helpRowTitle,
-              subtitle: s.helpRowSub,
-              trailing: Icon(Icons.chevron_right, color: c.labelTertiary),
-              onTap: () => Navigator.push(
-                context,
-                appRoute(const HelpPage()),
+          GroupedCard(
+            children: [
+              GroupedRow(
+                icon: Icons.help_outline_rounded,
+                title: s.helpRowTitle,
+                subtitle: s.helpRowSub,
+                trailing: Icon(Icons.chevron_right, color: c.labelTertiary),
+                onTap: () =>
+                    Navigator.push(context, appRoute(const HelpPage())),
               ),
-            ),
-            GroupedRow(
-              icon: Icons.bug_report_outlined,
-              title: s.supportRowTitle,
-              subtitle: s.supportRowSub,
-              trailing:
-                  Icon(Icons.open_in_new, size: 20, color: c.labelTertiary),
-              onTap: () => _openIssues(context),
-            ),
-            GroupedRow(
-              icon: Icons.copy_all_outlined,
-              title: s.diagRowTitle,
-              subtitle: s.diagRowSub,
-              onTap: () => _copyDiagnostics(context),
-            ),
-            GroupedRow(
-              icon: Icons.info_outline_rounded,
-              title: s.aboutRowTitle,
-              trailing: Icon(Icons.chevron_right, color: c.labelTertiary),
-              onTap: () => Navigator.push(
-                context,
-                appRoute(const AboutPage()),
+              GroupedRow(
+                icon: Icons.bug_report_outlined,
+                title: s.supportRowTitle,
+                subtitle: s.supportRowSub,
+                trailing: Icon(
+                  Icons.open_in_new,
+                  size: 20,
+                  color: c.labelTertiary,
+                ),
+                onTap: () => _openIssues(context),
               ),
-            ),
-          ]),
+              GroupedRow(
+                icon: Icons.copy_all_outlined,
+                title: s.diagRowTitle,
+                subtitle: s.diagRowSub,
+                onTap: () => _copyDiagnostics(context),
+              ),
+              GroupedRow(
+                icon: Icons.info_outline_rounded,
+                title: s.aboutRowTitle,
+                trailing: Icon(Icons.chevron_right, color: c.labelTertiary),
+                onTap: () =>
+                    Navigator.push(context, appRoute(const AboutPage())),
+              ),
+            ],
+          ),
         ],
       ),
     );

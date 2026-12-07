@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'motion.dart';
 
 /// 依 [visible] 展開或收合子元件(高度 + 淡入淡出)。
@@ -41,11 +42,7 @@ class AppearOnMount extends StatefulWidget {
   final bool animate;
   final Widget child;
 
-  const AppearOnMount({
-    super.key,
-    required this.animate,
-    required this.child,
-  });
+  const AppearOnMount({super.key, required this.animate, required this.child});
 
   @override
   State<AppearOnMount> createState() => _AppearOnMountState();
@@ -58,8 +55,10 @@ class _AppearOnMountState extends State<AppearOnMount>
     duration: Motion.slow,
     value: widget.animate ? 0 : 1,
   );
-  late final CurvedAnimation _curve =
-      CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  late final CurvedAnimation _curve = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutCubic,
+  );
   bool _started = false;
 
   @override

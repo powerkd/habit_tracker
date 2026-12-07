@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/glass_kit.dart';
 import '../../../core/haptics.dart';
 import '../../../core/motion.dart';
@@ -123,19 +124,21 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
     try {
       if (_isEdit) {
         final desc = _desc.text.trim();
-        await notifier.updateHabit(Habit(
-          id: widget.habit!.id,
-          name: _name.text.trim(),
-          description: desc.isEmpty ? null : desc,
-          iconKey: _iconKey,
-          colorValue: _colorValue,
-          startDate: widget.habit!.startDate,
-          isArchived: widget.habit!.isArchived,
-          sortOrder: widget.habit!.sortOrder,
-          remindTime: _remindTime,
-          weekdays: _weekdays,
-          dailyTarget: _dailyTarget,
-        ));
+        await notifier.updateHabit(
+          Habit(
+            id: widget.habit!.id,
+            name: _name.text.trim(),
+            description: desc.isEmpty ? null : desc,
+            iconKey: _iconKey,
+            colorValue: _colorValue,
+            startDate: widget.habit!.startDate,
+            isArchived: widget.habit!.isArchived,
+            sortOrder: widget.habit!.sortOrder,
+            remindTime: _remindTime,
+            weekdays: _weekdays,
+            dailyTarget: _dailyTarget,
+          ),
+        );
       } else {
         await notifier.add(
           name: _name.text,
@@ -206,8 +209,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                       _dailyTarget == 1
                           ? s.tapOnceDone
                           : s.doneAfter(_dailyTarget),
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: c.labelSecondary),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: c.labelSecondary,
+                      ),
                     ),
                   ],
                 ),
@@ -267,8 +271,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
     final s = S.of(context);
     final theme = Theme.of(context);
     final color = Color(_colorValue);
-    final onColor =
-        color.computeLuminance() > 0.6 ? Colors.black87 : Colors.white;
+    final onColor = color.computeLuminance() > 0.6
+        ? Colors.black87
+        : Colors.white;
     final colorChoices = habitColorChoices(widget.habit?.colorValue);
 
     return GlassScaffold(
@@ -288,9 +293,8 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                     maxLength: 30,
                     focusNode: _nameFocus,
                     decoration: _dec(s.habitName, hint: s.habitNameHint),
-                    validator: (v) => (v == null || v.trim().isEmpty)
-                        ? s.nameRequired
-                        : null,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? s.nameRequired : null,
                   ),
                   const SizedBox(height: Gap.md),
                   TextFormField(
@@ -315,8 +319,10 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                     children: [
                       for (final e in habitIcons.entries)
                         ChoiceChip(
-                          label: Icon(e.value,
-                              color: _iconKey == e.key ? onColor : null),
+                          label: Icon(
+                            e.value,
+                            color: _iconKey == e.key ? onColor : null,
+                          ),
                           selected: _iconKey == e.key,
                           selectedColor: color,
                           showCheckmark: false,
@@ -362,8 +368,8 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                                       ? Icon(
                                           Icons.check,
                                           size: 20,
-                                          color: Color(c).computeLuminance() >
-                                                  0.6
+                                          color:
+                                              Color(c).computeLuminance() > 0.6
                                               ? Colors.black87
                                               : Colors.white,
                                         )
@@ -420,14 +426,12 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                       ChoiceChip(
                         label: Text(s.weekdaysChip),
                         selected: _weekdays == workdays,
-                        onSelected: (_) =>
-                            setState(() => _weekdays = workdays),
+                        onSelected: (_) => setState(() => _weekdays = workdays),
                       ),
                       ChoiceChip(
                         label: Text(s.weekendChip),
                         selected: _weekdays == weekend,
-                        onSelected: (_) =>
-                            setState(() => _weekdays = weekend),
+                        onSelected: (_) => setState(() => _weekdays = weekend),
                       ),
                     ],
                   ),
@@ -436,8 +440,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                       padding: const EdgeInsets.only(top: Gap.sm),
                       child: Text(
                         s.pickAtLeastOne,
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: Tone.danger),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: Tone.danger,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 20),
@@ -445,8 +450,10 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                   const SizedBox(height: Gap.xs),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading:
-                        Icon(Icons.alarm, color: theme.colorScheme.primary),
+                    leading: Icon(
+                      Icons.alarm,
+                      color: theme.colorScheme.primary,
+                    ),
                     title: Text(_remindTime ?? s.notSet),
                     subtitle: Text(s.tapPickTime),
                     onTap: _pickTime,
@@ -455,8 +462,7 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                         : IconButton(
                             tooltip: s.clearReminder,
                             icon: const Icon(Icons.close),
-                            onPressed: () =>
-                                setState(() => _remindTime = null),
+                            onPressed: () => setState(() => _remindTime = null),
                           ),
                   ),
                 ],
@@ -476,8 +482,9 @@ class _HabitFormPageState extends ConsumerState<HabitFormPage> {
                   ),
                   child: Text(
                     _saving ? s.saving : s.save,
-                    style:
-                        theme.textTheme.titleMedium?.copyWith(color: onColor),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: onColor,
+                    ),
                   ),
                 ),
               ),

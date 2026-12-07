@@ -33,10 +33,12 @@ class _SplashGateState extends State<SplashGate>
   bool _removed = false; // 已完全移除
 
   late final Animation<double> _scale = Tween<double>(begin: 0.6, end: 1.0)
-      .animate(CurvedAnimation(
-    parent: _c,
-    curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
-  ));
+      .animate(
+        CurvedAnimation(
+          parent: _c,
+          curve: const Interval(0.0, 0.5, curve: Curves.easeOutBack),
+        ),
+      );
   late final Animation<double> _check = CurvedAnimation(
     parent: _c,
     curve: const Interval(0.4, 0.85, curve: Curves.easeOut),
